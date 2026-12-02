@@ -16,14 +16,14 @@ msgstr "Mon agenda"
 msgid "This appointment belongs to an agenda you can only read."
 msgstr "Ce rendez-vous appartient à un agenda que vous pouvez seulement lire."
 
-msgid "Up and down arrows: the appointments of the day"
-msgstr "Flèches haut et bas : les rendez-vous du jour"
-
 msgid "Left and right arrows: the day before or after"
 msgstr "Flèches gauche et droite : le jour précédent ou suivant"
 
-msgid "Control with left and right arrows: the week before or after"
-msgstr "Ctrl avec les flèches gauche et droite : la semaine précédente ou suivante"
+msgid "Up and down arrows: the same day, the week before or after"
+msgstr "Flèches haut et bas : le même jour, la semaine précédente ou suivante"
+
+msgid "Control with up and down arrows: the appointments of the day"
+msgstr "Ctrl avec les flèches haut et bas : les rendez-vous du jour"
 
 msgid "Page up and page down: the month before or after"
 msgstr "Page précédente et page suivante : le mois précédent ou suivant"

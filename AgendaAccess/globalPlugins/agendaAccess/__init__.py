@@ -200,9 +200,9 @@ def commands():
 def help_lines():
 	return [
 		# Translators: A line of the help of the agenda window. The key comes first.
-		_('Up and down arrows: the appointments of the day'),
 		_('Left and right arrows: the day before or after'),
-		_('Control with left and right arrows: the week before or after'),
+		_('Up and down arrows: the same day, the week before or after'),
+		_('Control with up and down arrows: the appointments of the day'),
 		_('Page up and page down: the month before or after'),
 		_('Control with page up and page down: the year before or after'),
 		_('J and Shift+J: the next or previous day with appointments'),
@@ -1575,8 +1575,8 @@ class AgendaWindow(wx.Dialog):
 		moves = {
 			(wx.WXK_LEFT, wx.MOD_NONE): lambda: self.day - day,
 			(wx.WXK_RIGHT, wx.MOD_NONE): lambda: self.day + day,
-			(wx.WXK_LEFT, wx.MOD_CONTROL): lambda: self.day - 7 * day,
-			(wx.WXK_RIGHT, wx.MOD_CONTROL): lambda: self.day + 7 * day,
+			(wx.WXK_UP, wx.MOD_NONE): lambda: self.day - 7 * day,
+			(wx.WXK_DOWN, wx.MOD_NONE): lambda: self.day + 7 * day,
 			(wx.WXK_PAGEUP, wx.MOD_NONE): lambda: agenda.shift_month(self.day, -1),
 			(wx.WXK_PAGEDOWN, wx.MOD_NONE): lambda: agenda.shift_month(self.day, 1),
 			(wx.WXK_PAGEUP, wx.MOD_CONTROL): lambda: agenda.shift_month(self.day, -12),
@@ -1596,13 +1596,21 @@ class AgendaWindow(wx.Dialog):
 				# Translators: Said when J, S or Space find no day to go to.
 				say(_('No day found.'))
 			return True
-		if key in (wx.WXK_UP, wx.WXK_DOWN) and modifiers == wx.MOD_NONE:
-			# At the first or last line (or the only one), the list would stay silent: its line is said again.
+		if key in (wx.WXK_UP, wx.WXK_DOWN) and modifiers == wx.MOD_CONTROL:
+			# The appointments of the day, one by one. At the first or last line (or the only one), the line is said again.
 			index, last = self.list.GetSelection(), self.list.GetCount() - 1
-			if (key == wx.WXK_UP and index <= 0) or (key == wx.WXK_DOWN and index >= last):
-				say(self.list.GetString(max(0, index)))
+			if last < 0:
 				return True
-			return False
+			index = max(0, index)
+			if key == wx.WXK_UP and index > 0:
+				index -= 1
+			elif key == wx.WXK_DOWN and index < last:
+				index += 1
+			# The list says its new line itself; it is kept quiet, so that only this line is said, once.
+			quiet()
+			self.list.SetSelection(index)
+			say(self.list.GetString(index))
+			return True
 		actions = {
 			(wx.WXK_RETURN, wx.MOD_NONE): self.edit, (wx.WXK_NUMPAD_ENTER, wx.MOD_NONE): self.edit,
 			(wx.WXK_DELETE, wx.MOD_NONE): self.delete, (wx.WXK_NUMPAD_DELETE, wx.MOD_NONE): self.delete,
