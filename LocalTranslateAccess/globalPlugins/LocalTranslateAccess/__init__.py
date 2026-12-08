@@ -1325,11 +1325,16 @@ def _selected_text():
     except Exception:
         return ''
 
+def _ondemand_target():
+    # A translation on request goes into the language chosen with "Translate into", in every
+    # application: an application's own settings only govern its continuous translation.
+    return _target_for('global').strip().lower()
+
 def _ondemand_direction(app, detect=lambda: None):
     config = _store.config(app)
     forced = _forced_source()
     source = forced or get_source_lang(app).strip().lower()
-    return ondemand.choose_languages(source, _target_for(app).strip().lower(),
+    return ondemand.choose_languages(source, _ondemand_target(),
         config.get('sources', []), _ondemand['swapped'], (lambda: forced) if forced else detect)
 
 def _ondemand_release():
@@ -1434,7 +1439,7 @@ def _offer_language_install(text, app, source, target):
             language=_language_name(source)), _('Langue non installée'), wx.OK | wx.ICON_INFORMATION)
         return
     # The language to install is the one that is not the user's own.
-    missing = target if _packs.installed(source, _target_for(app)) else source
+    missing = target if _packs.installed(source, _ondemand_target()) else source
     message = _('Ce texte est en {language}, une langue qui n’est pas installée. Voulez-vous la télécharger ? ({size})') if missing == source \
         else _('La traduction vers cette langue ({language}) n’est pas installée. Voulez-vous la télécharger ? ({size})')
     message = message.format(language=_language_name(missing), size=language_ui.size_text(plan.size))
