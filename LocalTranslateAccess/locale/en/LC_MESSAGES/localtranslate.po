@@ -2536,3 +2536,18 @@ msgstr "&Copy each translation on request to the clipboard automatically"
 
 msgid "Remplacer les tirets &bas par des espaces avant de traduire"
 msgstr "Replace under&scores with spaces before translating"
+
+msgid "Dé&tecter la langue de la sélection"
+msgstr "Detect the languag&e of the selection"
+
+msgid "Annonce la langue du texte sélectionné, sans le traduire."
+msgstr "Announces the language of the selected text, without translating it."
+
+msgid "Probablement {language}."
+msgstr "Probably {language}."
+
+msgid "Langue non reconnue."
+msgstr "Language not recognised."
+
+msgid "La détection de la langue a échoué."
+msgstr "Language detection failed."

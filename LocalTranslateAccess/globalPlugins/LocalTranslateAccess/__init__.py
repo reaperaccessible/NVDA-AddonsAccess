@@ -1655,6 +1655,37 @@ def _ondemand_clipboard_text():
 def _action_translate_selection(app, selection, delayed=True):
     _ondemand_start(selection, app, _('Aucune sélection.'), delayed)
 
+DETECT_SURE = 0.5   # below this, the language found is only said to be probable
+DETECT_UNKNOWN = 0.2   # below this, the detector is only guessing: no language is named
+
+def _detect_language_message(text):
+    """The language of a text, as one short sentence: « Espagnol. » or « Probablement espagnol. »"""
+    if _ondemand['engine'] is None:
+        _ondemand['engine'] = NativeEngine()
+    candidates = _ondemand['engine'].candidates(text)
+    if not candidates or candidates[0][1] < DETECT_UNKNOWN or not any(character.isalpha() for character in text):
+        return _('Langue non reconnue.')
+    code, chance = candidates[0]
+    known = _normalize_language(code) or code
+    if chance >= DETECT_SURE:
+        return _('{language}.').format(language=_label_for_ui(known))
+    return _('Probablement {language}.').format(language=_language_name(known))
+
+def _action_detect_language(selection, delayed=True):
+    """Say only the language of the selected text, without translating it."""
+    started = time.monotonic() if delayed else None
+    if not selection or not selection.strip():
+        _ondemand_say(_('Aucune sélection.'), started)
+        return
+    def work():
+        try:
+            message = _detect_language_message(selection)
+        except Exception:
+            log.exception('LocalTranslateAccess: language detection failed')
+            message = _('La détection de la langue a échoué.')
+        _ondemand_say(message, started)
+    threading.Thread(target=work, daemon=True).start()
+
 def _action_translate_clipboard(app, delayed=True):
     _ondemand_start(_ondemand_clipboard_text(), app, _('Le presse-papiers ne contient pas de texte.'), delayed)
 
@@ -1769,6 +1800,7 @@ def _translation_menu(plugin, context, selection, spoken):
             _action_stop), None]
     actions += [
         (_('Traduire la &sélection'), lambda: _action_translate_selection(app, selection)),
+        (_('Dé&tecter la langue de la sélection'), lambda: _action_detect_language(selection)),
         (_('Traduire le &presse-papiers'), lambda: _action_translate_clipboard(app)),
         (_('Traduire la &dernière annonce'), lambda: _action_translate_last(app, spoken)),
         (_('&Copier la dernière traduction'), _action_copy_last),
@@ -1818,6 +1850,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         # (Lee's choice, 2026-11-18). Every other command has no key by default.
         "kb:NVDA+control+shift+t": "translationMenu",
         "kb:NVDA+shift+t": "translateSelection",
+        # Lee asked for its own key (2026-12-08); I for "identify", free in NVDA and every add-on.
+        "kb:NVDA+control+shift+i": "detectLanguage",
     }
     # The add-on's own category in NVDA's Input Gestures dialog, never translated.
     scriptCategory = 'LocalTranslateAccess'
@@ -1953,6 +1987,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def script_translateSelection(self, gesture):
         _action_translate_selection(_get_app_key(), _selected_text(), delayed=False)
     script_translateSelection.__doc__ = _('Traduit le texte sélectionné.')
+
+    def script_detectLanguage(self, gesture):
+        _action_detect_language(_selected_text(), delayed=False)
+    script_detectLanguage.__doc__ = _('Annonce la langue du texte sélectionné, sans le traduire.')
 
     def script_translateClipboard(self, gesture):
         _action_translate_clipboard(_get_app_key(), delayed=False)
