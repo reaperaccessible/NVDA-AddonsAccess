@@ -1321,9 +1321,30 @@ def _selected_text():
         else:
             obj = api.getCaretObject()
         info = obj.makeTextInfo(textInfos.POSITION_SELECTION)
-        return '' if info.isCollapsed else (info.text or '')
+        if info.isCollapsed:
+            return ''
+        return _text_with_line_breaks(info)
     except Exception:
         return ''
+
+def _text_with_line_breaks(info):
+    """The selected text with its line breaks, as NVDA itself copies it.
+
+    In a message of Thunderbird or a web page, `text` joins the paragraphs without any line
+    break, so the translation came back as a single paragraph."""
+    try:
+        text = info.clipboardText or ''
+    except Exception:
+        text = ''
+    if not text:
+        text = info.text or ''
+    if '\n' in text or '\r' in text:
+        return text
+    try:
+        paragraphs = [chunk.rstrip('\r\n') for chunk in info.getTextInChunks(textInfos.UNIT_PARAGRAPH)]
+    except Exception:
+        return text
+    return '\r\n'.join(paragraphs) if len(paragraphs) > 1 else text
 
 def _ondemand_target():
     # A translation on request goes into the language chosen with "Translate into", in every
