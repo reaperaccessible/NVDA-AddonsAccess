@@ -1379,8 +1379,8 @@ def _ondemand_translate(text, app, started):
         for piece in pieces:
             if _progress.stop.is_set():
                 return   # "Traduction arrêtée." was already said by the stop command
-            body = piece.rstrip()
-            result.append((engine.translate(body, source, target, app=app, family=family) if body.strip() else body) + piece[len(body):])
+            result.append(ondemand.translate_lines(piece,
+                lambda line: engine.translate(line, source, target, app=app, family=family)))
             _progress.advance()
         if _progress.stop.is_set():
             return

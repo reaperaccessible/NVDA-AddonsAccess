@@ -48,6 +48,24 @@ def split_text(text, limit=CHUNK_LIMIT):
     return pieces
 
 
+def translate_lines(text, translate):
+    """Translate each line on its own, so that the line breaks of the original stay where they were.
+
+    A translation engine given several lines at once joins them into one paragraph. Blank lines,
+    the spaces around each line and the line endings are kept exactly as they were.
+    """
+    result = []
+    for line in re.findall(r'[^\r\n]*(?:\r\n|\n|\r)|[^\r\n]+', text):
+        body = line.rstrip('\r\n')
+        ending = line[len(body):]
+        words = body.strip()
+        if words:
+            start = body.index(words)
+            body = body[:start] + translate(words) + body[start + len(words):]
+        result.append(body + ending)
+    return ''.join(result)
+
+
 def choose_languages(source, target, configured_sources, swapped, detect):
     """Decide the direction of a translation on request.
 
